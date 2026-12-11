@@ -1,0 +1,8 @@
+{
+  "name": "SmartBill AI",
+  "description": "Smart Invoicing. Smarter Business. Multi-tenant SaaS platform for invoicing, customer management, payments, expenses, financial reports, and AI business summaries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

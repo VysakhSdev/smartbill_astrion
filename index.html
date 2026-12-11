@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        function isExtErr(src, msg, stk) {
+          var s = String(src || '');
+          var m = String(msg || '');
+          var k = String(stk || '');
+          return (
+            s.indexOf('chrome-extension://') === 0 ||
+            s.indexOf('moz-extension://') === 0 ||
+            s.indexOf('safari-extension://') === 0 ||
+            k.indexOf('chrome-extension://') !== -1 ||
+            k.indexOf('moz-extension://') !== -1 ||
+            k.indexOf('safari-extension://') !== -1 ||
+            m.indexOf('Failed to connect to MetaMask') !== -1
+          );
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            var stk = e.error && e.error.stack ? e.error.stack : '';
+            if (isExtErr(e.filename, e.message, stk)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          'unhandledrejection',
+          function (e) {
+            var r = e.reason;
+            var msg = r && r.message ? r.message : String(r || '');
+            var stk = r && r.stack ? r.stack : '';
+            if (isExtErr('', msg, stk)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>SmartBill AI — Smart Invoicing. Smarter Business.</title>
+    <meta name="description" content="SmartBill AI by ASTRION (Technology · Creativity · Innovation) — Free invoicing, payments, expenses, and financial reporting for small businesses." />
+    <meta property="og:title" content="SmartBill AI — Smart Invoicing. Smarter Business." />
+    <meta property="og:description" content="SmartBill AI by ASTRION (Technology · Creativity · Innovation) — Free invoicing, payments, expenses, and financial reporting for small businesses." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F5F7FB] text-[#111827] antialiased selection:bg-[#2563EB]/15 selection:text-[#172554]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
