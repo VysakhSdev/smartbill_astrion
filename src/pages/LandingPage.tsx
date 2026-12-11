@@ -130,14 +130,6 @@ export default function LandingPage() {
               >
                 {demoLoading ? 'Opening Demo...' : 'Explore Live Workspace'}
               </Button>
-              {!user && (
-                <Link
-                  to="/login"
-                  className="px-3 py-2 text-sm font-medium text-[#172554] hover:text-[#2563EB] whitespace-nowrap"
-                >
-                  Sign In
-                </Link>
-              )}
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#6B7280]">

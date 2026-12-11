@@ -1,9 +1,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
-import { env } from '../config/env';
-import { AppError } from '../utils/errors';
-import { AuthRepo, BusinessRepo, type BusinessRecord, type UserRecord } from '../services/repository';
+import { env } from '../config/env.ts';
+import { AppError } from '../utils/errors.ts';
+import { AuthRepo, BusinessRepo, type BusinessRecord, type UserRecord } from '../services/repository.ts';
 
 export interface AuthenticatedRequest extends Request {
   user?: UserRecord;

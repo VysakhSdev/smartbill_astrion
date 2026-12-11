@@ -102,7 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') {
-      apiRequest<{ user: User; business: Business | null; token: string }>('/auth/demo', {
+      apiRequest<{ user: User; business: Business | null; subscription?: Subscription | null; token: string }>('/auth/demo', {
         method: 'POST',
         body: JSON.stringify({ workspace: 'apex' }),
       })
@@ -110,6 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setMemoryAuthToken(res.token);
           setUser(res.user);
           setBusiness(res.business);
+          setSubscription(res.subscription ?? null);
           setLoading(false);
         })
         .catch(() => {
@@ -121,35 +122,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshAuth]);
 
   const login = async (email: string, password: string) => {
-    const res = await apiRequest<{ user: User; business: Business | null; token: string }>('/auth/login', {
+    const res = await apiRequest<{ user: User; business: Business | null; subscription?: Subscription | null; token: string }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
     setMemoryAuthToken(res.token);
     setUser(res.user);
     setBusiness(res.business);
+    setSubscription(res.subscription ?? null);
     return res;
   };
 
   const register = async (name: string, email: string, password: string) => {
-    const res = await apiRequest<{ user: User; business: Business | null; token: string }>('/auth/register', {
+    const res = await apiRequest<{ user: User; business: Business | null; subscription?: Subscription | null; token: string }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify({ name, email, password }),
     });
     setMemoryAuthToken(res.token);
     setUser(res.user);
     setBusiness(res.business);
+    setSubscription(res.subscription ?? null);
     return res;
   };
 
   const loginDemo = async (workspace: 'apex' | 'northstar' = 'apex') => {
-    const res = await apiRequest<{ user: User; business: Business | null; token: string }>('/auth/demo', {
+    const res = await apiRequest<{ user: User; business: Business | null; subscription?: Subscription | null; token: string }>('/auth/demo', {
       method: 'POST',
       body: JSON.stringify({ workspace }),
     });
     setMemoryAuthToken(res.token);
     setUser(res.user);
     setBusiness(res.business);
+    setSubscription(res.subscription ?? null);
     return res;
   };
 

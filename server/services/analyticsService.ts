@@ -1,5 +1,5 @@
-import { getSqliteDb } from '../config/database';
-import { derivePaymentStatus } from '../../shared/invoiceMath';
+import { getSqliteDb } from '../config/database.ts';
+import { derivePaymentStatus } from '../../shared/invoiceMath.ts';
 
 export interface DateRangeFilter {
   range?: string;
@@ -18,10 +18,10 @@ export function resolveDateBounds(filter: DateRangeFilter): { startDate: string;
     return { startDate: today, endDate: today };
   }
   if (filter.range === 'week') {
-    const d = new Date(now);
-    const day = d.getDay();
-    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    d.setDate(diff);
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const day = d.getUTCDay();
+    const diff = d.getUTCDate() - day + (day === 0 ? -6 : 1);
+    d.setUTCDate(diff);
     return { startDate: d.toISOString().slice(0, 10), endDate: today };
   }
   if (filter.range === 'month') {
@@ -223,7 +223,9 @@ export function getDashboardSummary(businessId: string, filter: DateRangeFilter)
       overdueMinor,
       totalExpensesMinor,
       totalCustomers: customers.length,
-      totalInvoices: scopedInvoices.length,
+      totalInvoices: paidInvoicesCount + pendingInvoicesCount,
+      draftInvoices: statusBreakdown.draft,
+      cancelledInvoices: statusBreakdown.cancelled,
       paidInvoices: paidInvoicesCount,
       pendingInvoices: pendingInvoicesCount,
     },

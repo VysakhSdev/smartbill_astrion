@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initDatabase } from '../config/database';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { initDatabase } from '../config/database.ts';
 import {
   AuthRepo,
   BusinessRepo,
@@ -10,10 +13,17 @@ import {
   PaymentRepo,
   ProductRepo,
   seedDemoDataIfEmpty,
-} from './repository';
-import { generateInvoicePdfBuffer } from './pdfService';
+} from './repository.ts';
+import { generateInvoicePdfBuffer } from './pdfService.ts';
 
-test('SmartBill multi-tenant repository enforces isolation, atomic invoice numbering, and payment rules', async () => {
+test('SmartBill multi-tenant repository enforces isolation, atomic invoice numbering, and payment rules', async (t) => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'smartbill-test-'));
+  process.env.SMARTBILL_DATA_DIR = tempDir;
+  t.after(() => {
+    delete process.env.SMARTBILL_DATA_DIR;
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
   await initDatabase();
   await seedDemoDataIfEmpty();
 

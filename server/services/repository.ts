@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { getSqliteDb } from '../config/database';
-import { AppError } from '../utils/errors';
+import { getSqliteDb } from '../config/database.ts';
+import { AppError } from '../utils/errors.ts';
 import {
   computeInvoiceTotals,
   derivePaymentStatus,
@@ -10,7 +10,7 @@ import {
   type InvoiceLifecycleStatus,
   type InvoicePaymentStatus,
   type LineItemInput,
-} from '../../shared/invoiceMath';
+} from '../../shared/invoiceMath.ts';
 
 export interface UserRecord {
   id: string;
@@ -1260,8 +1260,11 @@ export const PaymentRepo = {
       params.push(opts.invoiceId);
     }
 
-    const totalRow = db.prepare(`SELECT COUNT(*) as cnt FROM payments p ${where}`).get(...params) as any;
-    const total = Number(totalRow?.cnt || 0);
+    const agg = db
+      .prepare(`SELECT COUNT(*) as cnt, COALESCE(SUM(p.amountMinor), 0) as totalMinor FROM payments p ${where}`)
+      .get(...params) as any;
+    const total = Number(agg?.cnt || 0);
+    const totalAmountMinor = Number(agg?.totalMinor || 0);
 
     const rows = db
       .prepare(
@@ -1280,6 +1283,7 @@ export const PaymentRepo = {
         return mapPayment({ ...r, customerName: snap.name || '' });
       }),
       total,
+      totalAmountMinor,
       page,
       limit,
       totalPages: Math.max(1, Math.ceil(total / limit)),

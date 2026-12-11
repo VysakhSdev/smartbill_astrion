@@ -186,6 +186,12 @@ export function InvoicePreviewDocument({ invoice }: { invoice: InvoicePreviewDat
                         {item.description}
                       </p>
                     )}
+                    {item.lineDiscountMinor > 0 && (
+                      <p className="mt-0.5 text-[11px] font-medium text-[#16A34A]">
+                        Line discount:{' '}
+                        <span className="whitespace-nowrap">-{fmt(item.lineDiscountMinor)}</span>
+                      </p>
+                    )}
                   </td>
                   <td className="px-3 py-2.5 text-right align-top font-mono tabular-nums">
                     {item.quantity}

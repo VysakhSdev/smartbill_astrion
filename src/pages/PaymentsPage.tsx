@@ -23,6 +23,7 @@ export default function PaymentsPage() {
   const navigate = useNavigate();
 
   const [payments, setPayments] = useState<any[]>([]);
+  const [totalAmountMinor, setTotalAmountMinor] = useState(0);
   const [openInvoices, setOpenInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,10 +46,11 @@ export default function PaymentsPage() {
     setLoading(true);
     try {
       const [payRes, invRes] = await Promise.all([
-        apiRequest<{ items: any[] }>('/payments?limit=100'),
+        apiRequest<{ items: any[]; totalAmountMinor?: number }>('/payments?limit=100'),
         apiRequest<{ items: any[] }>('/invoices?status=issued&limit=100'),
       ]);
       setPayments(payRes.items);
+      setTotalAmountMinor(Number(payRes.totalAmountMinor || 0));
       const unpaid = invRes.items.filter((i) => i.balanceMinor > 0);
       setOpenInvoices(unpaid);
       if (unpaid.length > 0 && !selectedInvoiceId) {
@@ -104,7 +106,7 @@ export default function PaymentsPage() {
     }
   };
 
-  const totalCollectedMinor = payments.reduce((sum, p) => sum + Number(p.amountMinor || 0), 0);
+  const selectedInvoice = openInvoices.find((i) => i.id === selectedInvoiceId);
 
   return (
     <div className="space-y-6">
@@ -114,7 +116,7 @@ export default function PaymentsPage() {
             Payments
           </h1>
           <p className="mt-1 text-sm text-[#6B7280] dark:text-slate-400">
-            Total collected: <span className="font-mono font-semibold text-[#16A34A]">{fmt(totalCollectedMinor)}</span> · {payments.length} transactions
+            Total collected: <span className="font-mono font-semibold text-[#16A34A]">{fmt(totalAmountMinor)}</span> · {payments.length} transactions
           </p>
         </div>
         <Button onClick={() => setModalOpen(true)} disabled={openInvoices.length === 0}>
@@ -207,7 +209,7 @@ export default function PaymentsPage() {
             </select>
           </Field>
           <div className="grid grid-cols-2 gap-4">
-            <Field label={`Amount (${currency})`} required>
+            <Field label={`Amount (${selectedInvoice?.currency || currency})`} required>
               <input
                 type="number"
                 min="0.01"

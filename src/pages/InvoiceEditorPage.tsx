@@ -29,11 +29,11 @@ interface EditableLine {
   description: string;
   sku: string;
   unit: string;
-  quantity: number;
+  quantity: string;
   unitPriceMajor: string;
   discountType: DiscountType;
-  discountValue: number;
-  taxRate: number;
+  discountValue: string;
+  taxRate: string;
 }
 
 export default function InvoiceEditorPage() {
@@ -63,7 +63,7 @@ export default function InvoiceEditorPage() {
   const [dueDate, setDueDate] = useState(plus15Str);
   const [paymentTerms, setPaymentTerms] = useState(business?.defaultPaymentTerms || 'Net 15');
   const [invoiceDiscountType, setInvoiceDiscountType] = useState<DiscountType>('percentage');
-  const [invoiceDiscountValue, setInvoiceDiscountValue] = useState(0);
+  const [invoiceDiscountValue, setInvoiceDiscountValue] = useState('0');
   const [notes, setNotes] = useState(business?.defaultNotes || '');
   const [paymentInstructions, setPaymentInstructions] = useState('');
   const [terms, setTerms] = useState(business?.defaultTerms || '');
@@ -74,11 +74,11 @@ export default function InvoiceEditorPage() {
       description: '',
       sku: '',
       unit: 'unit',
-      quantity: 1,
+      quantity: '1',
       unitPriceMajor: '0',
       discountType: 'percentage',
-      discountValue: 0,
-      taxRate: defaultTaxRate,
+      discountValue: '0',
+      taxRate: String(defaultTaxRate),
     },
   ]);
 
@@ -111,9 +111,11 @@ export default function InvoiceEditorPage() {
           setPaymentTerms(inv.paymentTerms);
           setInvoiceDiscountType(inv.invoiceDiscountType || 'percentage');
           setInvoiceDiscountValue(
-            inv.invoiceDiscountType === 'fixed'
-              ? fromMinorUnits(inv.invoiceDiscountValue, inv.currency)
-              : inv.invoiceDiscountValue || 0
+            String(
+              inv.invoiceDiscountType === 'fixed'
+                ? fromMinorUnits(inv.invoiceDiscountValue, inv.currency)
+                : inv.invoiceDiscountValue || 0
+            )
           );
           setNotes(inv.notes || '');
           setPaymentInstructions(inv.paymentInstructions || '');
@@ -125,14 +127,15 @@ export default function InvoiceEditorPage() {
               description: it.description || '',
               sku: it.sku || '',
               unit: it.unit || 'unit',
-              quantity: it.quantity,
+              quantity: String(it.quantity ?? 1),
               unitPriceMajor: String(fromMinorUnits(it.unitPriceMinor, inv.currency)),
               discountType: it.discountType || 'percentage',
-              discountValue:
+              discountValue: String(
                 it.discountType === 'fixed'
                   ? fromMinorUnits(it.discountValue, inv.currency)
-                  : it.discountValue || 0,
-              taxRate: it.taxRate,
+                  : it.discountValue || 0
+              ),
+              taxRate: String(it.taxRate ?? 0),
             }))
           );
         } else if (!searchParams.get('customerId') && cRes.items.length > 0) {
@@ -240,7 +243,7 @@ export default function InvoiceEditorPage() {
           sku: prod.sku || '',
           unit: prod.unit || 'unit',
           unitPriceMajor: String(fromMinorUnits(prod.priceMinor, currency)),
-          taxRate: prod.taxRate,
+          taxRate: String(prod.taxRate ?? 0),
         };
       })
     );
@@ -259,11 +262,11 @@ export default function InvoiceEditorPage() {
         description: '',
         sku: '',
         unit: 'unit',
-        quantity: 1,
+        quantity: '1',
         unitPriceMajor: '0',
         discountType: 'percentage',
-        discountValue: 0,
-        taxRate: defaultTaxRate,
+        discountValue: '0',
+        taxRate: String(defaultTaxRate),
       },
     ]);
   };
@@ -543,7 +546,7 @@ export default function InvoiceEditorPage() {
                           min="0.01"
                           step="any"
                           value={line.quantity}
-                          onChange={(e) => updateLine(idx, { quantity: Number(e.target.value) })}
+                          onChange={(e) => updateLine(idx, { quantity: e.target.value })}
                           className={inputClassName}
                         />
                       </Field>
@@ -564,7 +567,7 @@ export default function InvoiceEditorPage() {
                           max="100"
                           step="0.01"
                           value={line.taxRate}
-                          onChange={(e) => updateLine(idx, { taxRate: Number(e.target.value) })}
+                          onChange={(e) => updateLine(idx, { taxRate: e.target.value })}
                           className={inputClassName}
                         />
                       </Field>
@@ -615,7 +618,7 @@ export default function InvoiceEditorPage() {
                         step="any"
                         aria-label={`Discount value row ${idx + 1}`}
                         value={line.discountValue}
-                        onChange={(e) => updateLine(idx, { discountValue: Number(e.target.value) })}
+                        onChange={(e) => updateLine(idx, { discountValue: e.target.value })}
                         className="h-8 w-20 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-xs font-mono"
                       />
                     </div>
@@ -647,7 +650,7 @@ export default function InvoiceEditorPage() {
                     min="0"
                     step="any"
                     value={invoiceDiscountValue}
-                    onChange={(e) => setInvoiceDiscountValue(Number(e.target.value))}
+                    onChange={(e) => setInvoiceDiscountValue(e.target.value)}
                     className={inputClassName}
                   />
                 </div>

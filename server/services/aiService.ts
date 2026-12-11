@@ -1,9 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
-import { env } from '../config/env';
-import { AppError } from '../utils/errors';
-import { AIUsageRepo, BusinessRepo, InvoiceRepo } from './repository';
-import { getDashboardSummary, getFinancialReports } from './analyticsService';
-import { formatMoney } from '../../shared/invoiceMath';
+import { env } from '../config/env.ts';
+import { AppError } from '../utils/errors.ts';
+import { AIUsageRepo, BusinessRepo, InvoiceRepo } from './repository.ts';
+import { getDashboardSummary, getFinancialReports } from './analyticsService.ts';
+import { formatMoney } from '../../shared/invoiceMath.ts';
 
 function getGeminiClient(): GoogleGenAI {
   if (!env.GEMINI_API_KEY || env.GEMINI_API_KEY === 'MY_GEMINI_API_KEY') {

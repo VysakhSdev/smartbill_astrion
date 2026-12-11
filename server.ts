@@ -4,12 +4,11 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import cors from 'cors';
-import { createServer as createViteServer } from 'vite';
-import { env } from './server/config/env';
-import { initDatabase } from './server/config/database';
-import { seedDemoDataIfEmpty } from './server/services/repository';
-import apiRouter from './server/routes/api';
-import { errorHandler } from './server/middlewares/errorHandler';
+import { env } from './server/config/env.ts';
+import { initDatabase } from './server/config/database.ts';
+import { seedDemoDataIfEmpty } from './server/services/repository.ts';
+import apiRouter from './server/routes/api.ts';
+import { errorHandler } from './server/middlewares/errorHandler.ts';
 
 async function bootstrap() {
   await initDatabase();
@@ -54,7 +53,12 @@ async function bootstrap() {
 
   app.use(errorHandler);
 
-  if (env.NODE_ENV === 'production') {
+  const isProduction =
+    env.NODE_ENV === 'production' ||
+    Boolean(process.env.K_SERVICE) ||
+    process.env.npm_lifecycle_event === 'start';
+
+  if (isProduction) {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
@@ -66,6 +70,7 @@ async function bootstrap() {
       }
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
@@ -75,8 +80,9 @@ async function bootstrap() {
     app.use(vite.middlewares);
   }
 
-  app.listen(env.PORT, '0.0.0.0', () => {
-    console.log(`[SmartBill Server] Listening on http://0.0.0.0:${env.PORT}`);
+  const port = Number.isFinite(env.PORT) && env.PORT > 0 ? env.PORT : 3000;
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`[SmartBill Server] Listening on http://0.0.0.0:${port}`);
   });
 }
 

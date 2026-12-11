@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit';
-import type { InvoiceRecord } from './repository';
-import { formatMoney } from '../../shared/invoiceMath';
+import type { InvoiceRecord } from './repository.ts';
+import { formatMoney } from '../../shared/invoiceMath.ts';
 
 function pdfSafeMoney(minor: number, currency: string, locale?: string): string {
   // PDFKit standard Helvetica lacks the Unicode ₹ glyph; render 'INR ' or 'Rs.' cleanly if ₹ is present

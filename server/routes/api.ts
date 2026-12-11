@@ -10,7 +10,7 @@ import {
   setAuthCookie,
   signAuthToken,
   type AuthenticatedRequest,
-} from '../middlewares/auth';
+} from '../middlewares/auth.ts';
 import {
   AIUsageRepo,
   AuthRepo,
@@ -20,15 +20,15 @@ import {
   InvoiceRepo,
   PaymentRepo,
   ProductRepo,
-} from '../services/repository';
-import { getDashboardSummary, getFinancialReports } from '../services/analyticsService';
-import { generateInvoicePdfBuffer } from '../services/pdfService';
+} from '../services/repository.ts';
+import { getDashboardSummary, getFinancialReports } from '../services/analyticsService.ts';
+import { generateInvoicePdfBuffer } from '../services/pdfService.ts';
 import {
   generateBusinessSummary,
   generateLineItemDescription,
   generatePaymentReminder,
-} from '../services/aiService';
-import { AppError, sendSuccess } from '../utils/errors';
+} from '../services/aiService.ts';
+import { AppError, sendSuccess } from '../utils/errors.ts';
 import {
   aiBusinessSummarySchema,
   aiDescriptionSchema,
@@ -50,7 +50,7 @@ import {
   registerSchema,
   resetPasswordSchema,
   updateProfileSchema,
-} from '../validators/schemas';
+} from '../validators/schemas.ts';
 
 const router = Router();
 
@@ -75,7 +75,7 @@ router.post(
     const user = await AuthRepo.createUser(parsed);
     const token = signAuthToken(user.id);
     setAuthCookie(req, res, token);
-    sendSuccess(res, { user, business: null, token }, 'Account created successfully', 201);
+    sendSuccess(res, { user, business: null, subscription: null, token }, 'Account created successfully', 201);
   })
 );
 
@@ -94,9 +94,10 @@ router.post(
     }
     const user = AuthRepo.findUserById(found.id)!;
     const business = BusinessRepo.findByOwnerId(user.id);
+    const subscription = business ? BusinessRepo.getSubscription(business.id) : null;
     const token = signAuthToken(user.id);
     setAuthCookie(req, res, token);
-    sendSuccess(res, { user, business, token }, 'Signed in successfully');
+    sendSuccess(res, { user, business, subscription, token }, 'Signed in successfully');
   })
 );
 
@@ -111,9 +112,10 @@ router.post(
     }
     const user = AuthRepo.findUserById(found.id)!;
     const business = BusinessRepo.findByOwnerId(user.id);
+    const subscription = business ? BusinessRepo.getSubscription(business.id) : null;
     const token = signAuthToken(user.id);
     setAuthCookie(req, res, token);
-    sendSuccess(res, { user, business, token }, 'Signed into demo workspace');
+    sendSuccess(res, { user, business, subscription, token }, 'Signed into demo workspace');
   })
 );
 
@@ -133,7 +135,7 @@ router.get(
     }
     try {
       const jwt = await import('jsonwebtoken');
-      const { env } = await import('../config/env');
+      const { env } = await import('../config/env.ts');
       const payload = jwt.default.verify(token, env.JWT_SECRET) as { sub?: string };
       const user = payload?.sub ? AuthRepo.findUserById(payload.sub) : null;
       if (!user || user.status !== 'active') {

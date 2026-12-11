@@ -131,7 +131,14 @@ export function BusinessSettingsPage() {
             <Field label="Currency">
               <select
                 value={form.currency}
-                onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                onChange={(e) => {
+                  const nextCurr = e.target.value;
+                  setForm({
+                    ...form,
+                    currency: nextCurr,
+                    locale: CURRENCIES[nextCurr]?.defaultLocale || form.locale,
+                  });
+                }}
                 className={selectClassName}
               >
                 {Object.values(CURRENCIES).map((c) => (

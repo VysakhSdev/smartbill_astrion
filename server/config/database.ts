@@ -1,8 +1,9 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import mongoose from 'mongoose';
-import { env } from './env';
+import { env } from './env.ts';
 
 let sqliteDb: DatabaseSync | null = null;
 let usingMongo = false;
@@ -21,7 +22,10 @@ export function getSqliteDb(): DatabaseSync {
 export async function initDatabase(): Promise<void> {
   if (env.MONGODB_URI) {
     try {
-      await mongoose.connect(env.MONGODB_URI);
+      await mongoose.connect(env.MONGODB_URI, {
+        serverSelectionTimeoutMS: 3000,
+        connectTimeoutMS: 3000,
+      });
       usingMongo = true;
       console.log('[SmartBill DB] Connected to MongoDB via Mongoose');
       return;
@@ -30,9 +34,19 @@ export async function initDatabase(): Promise<void> {
     }
   }
 
-  const dataDir = path.resolve(process.cwd(), 'data');
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  let dataDir = process.env.SMARTBILL_DATA_DIR
+    ? path.resolve(process.env.SMARTBILL_DATA_DIR)
+    : path.resolve(process.cwd(), 'data');
+  try {
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    fs.accessSync(dataDir, fs.constants.W_OK);
+  } catch {
+    dataDir = path.join(os.tmpdir(), 'smartbill-data');
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
   }
   const dbPath = path.join(dataDir, 'smartbill.db');
   sqliteDb = new DatabaseSync(dbPath);

@@ -7,7 +7,7 @@ import {
   computeLineItem,
   computeInvoiceTotals,
   derivePaymentStatus,
-} from './invoiceMath';
+} from './invoiceMath.ts';
 
 test('currency minor unit conversions respect 0, 2, and 3 decimal currencies', () => {
   assert.equal(toMinorUnits(125.5, 'INR'), 12550);
@@ -88,4 +88,51 @@ test('derivePaymentStatus handles unpaid, partial, paid, and overdue rules', () 
     derivePaymentStatus({ status: 'issued', totalMinor: 10000, paidMinor: 2000, dueDate: past }),
     'overdue'
   );
+});
+
+test('computeInvoiceTotals applies invoice-level percentage and fixed discounts with proportional tax adjustment', () => {
+  const pctResult = computeInvoiceTotals({
+    items: [
+      {
+        name: 'Consulting',
+        quantity: 2,
+        unitPriceMinor: 10000, // 100.00 each -> 200.00
+        discountType: 'percentage',
+        discountValue: 10, // 20.00 off -> 180.00 taxable, 18% tax = 32.40
+        taxRate: 18,
+      },
+    ],
+    invoiceDiscountType: 'percentage',
+    invoiceDiscountValue: 10, // 10% of 180.00 = 18.00 -> taxable 162.00, tax 29.16, total 191.16
+    paidMinor: 0,
+  });
+
+  assert.equal(pctResult.subtotalMinor, 20000);
+  assert.equal(pctResult.discountMinor, 3800);
+  assert.equal(pctResult.taxTotalMinor, 2916);
+  assert.equal(pctResult.totalMinor, 19116);
+  assert.equal(pctResult.balanceMinor, 19116);
+
+  const fixedResult = computeInvoiceTotals({
+    items: [
+      {
+        name: 'Web Build',
+        quantity: 1,
+        unitPriceMinor: 50000, // 500.00
+        discountType: 'fixed',
+        discountValue: 0,
+        taxRate: 10, // 50.00 tax
+      },
+    ],
+    invoiceDiscountType: 'fixed',
+    invoiceDiscountValue: 10000, // 100.00 off -> 400.00 taxable, 40.00 tax, 440.00 total
+    paidMinor: 14000,
+  });
+
+  assert.equal(fixedResult.subtotalMinor, 50000);
+  assert.equal(fixedResult.discountMinor, 10000);
+  assert.equal(fixedResult.taxTotalMinor, 4000);
+  assert.equal(fixedResult.totalMinor, 44000);
+  assert.equal(fixedResult.paidMinor, 14000);
+  assert.equal(fixedResult.balanceMinor, 30000);
 });
